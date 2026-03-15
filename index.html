@@ -1099,9 +1099,9 @@
   <button class="btn btn-sm btn-outline" onclick="toggleFechaEspecifica()" id="f-fecha" style="flex: 1">📅</button>
 </div>
 <div id="fecha-especifica-wrap" style="display:none; margin-bottom: 12px;">
-  <div style="display: flex; gap: 8px;">
-    <input type="date" id="f-fecha-input" style="flex:1;" />
-    <button class="btn btn-sm btn-primary" onclick="filtrarVentas('fecha')">Buscar</button>
+  <div style="display: flex; gap: 8px; align-items: center;">
+    <input type="date" id="f-fecha-input" style="flex:1; min-width:0;" />
+    <button class="btn btn-sm btn-primary" style="width:auto; white-space:nowrap; flex-shrink:0;" onclick="filtrarVentas('fecha')">Buscar</button>
   </div>
 </div>
       <div id="lista-ventas"></div>
