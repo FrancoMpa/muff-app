@@ -266,6 +266,7 @@
         display: flex;
         gap: 6px;
         margin-top: 4px;
+        flex-wrap: wrap;
       }
       .seg-btn {
         flex: 1;
@@ -280,6 +281,7 @@
         cursor: pointer;
         text-align: center;
         transition: all 0.2s;
+        min-width: 0;
       }
       .seg-btn.active {
         background: var(--rose);
@@ -454,6 +456,11 @@
       .badge-efectivo {
         background: #e8f3e9;
         color: #3a7040;
+      }
+      /* ── NUEVO: badge POST ── */
+      .badge-post {
+        background: #e3f0fb;
+        color: #2563a8;
       }
       .venta-monto {
         font-family: "Cormorant Garamond", serif;
@@ -828,6 +835,21 @@
       #catalogo {
         flex: 1;
       }
+
+      /* ── POST info card en venta rápida ── */
+      .post-info-card {
+        background: #e3f0fb;
+        border: 1px solid #b3d4f0;
+        border-radius: 9px;
+        padding: 10px 13px;
+        font-size: 12px;
+        color: #1a4a7a;
+        margin-top: 8px;
+        display: none;
+      }
+      .post-info-card.show {
+        display: block;
+      }
     </style>
   </head>
   <body>
@@ -899,7 +921,7 @@
       <div id="quick-selected" style="display: none" class="card">
         <div
           style="
-            font-family: &quot;Cormorant Garamond&quot;, serif;
+            font-family: 'Cormorant Garamond', serif;
             font-size: 17px;
             color: var(--brown);
             margin-bottom: 10px;
@@ -914,11 +936,11 @@
         <div class="row2">
           <div class="form-group">
             <label>Cantidad</label
-            ><input type="number" id="quick-qty" value="1" min="1" />
+            ><input type="number" id="quick-qty" value="1" min="1" oninput="calcQuickPost()" />
           </div>
           <div class="form-group">
             <label>Precio (S/)</label
-            ><input type="number" id="quick-price" step="0.5" />
+            ><input type="number" id="quick-price" step="0.5" oninput="calcQuickPost()" />
           </div>
         </div>
         <div class="form-group">
@@ -956,6 +978,34 @@
               onclick="setQuickSeg('pago', 'efectivo')"
             >
               💵 Efectivo
+            </div>
+            <div
+              class="seg-btn"
+              id="qpago-post"
+              onclick="setQuickSeg('pago', 'post')"
+            >
+              🏦 POST
+            </div>
+          </div>
+          <!-- Info POST venta rápida -->
+          <div class="post-info-card" id="quick-post-info">
+            <div style="margin-bottom:8px;font-weight:500;">🏦 Detalle POST</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <label style="text-transform:none;letter-spacing:0;font-size:12px;color:#1a4a7a;margin:0;white-space:nowrap;">Cobro del POST (S/):</label>
+              <input type="number" id="quick-post-cobro-input" placeholder="Ej: 2" step="0.5" min="0"
+                style="border:1.5px solid #b3d4f0;background:#fff;padding:6px 10px;font-size:13px;width:90px;flex-shrink:0;"
+                oninput="calcQuickPost()" />
+            </div>
+            <div style="font-size:12px;display:flex;flex-direction:column;gap:4px;">
+              <div style="display:flex;justify-content:space-between;">
+                <span>Venta:</span><span>S/ <strong id="quick-post-venta">0.00</strong></span>
+              </div>
+              <div style="display:flex;justify-content:space-between;">
+                <span>Cobro POST:</span><span style="color:#c0392b;">− S/ <strong id="quick-post-cobro">0.00</strong></span>
+              </div>
+              <div style="display:flex;justify-content:space-between;border-top:1px solid #b3d4f0;padding-top:4px;margin-top:2px;">
+                <span><strong>Ingreso neto:</strong></span><span style="color:#1a6b1a;"><strong>S/ <span id="quick-post-neto">0.00</span></strong></span>
+              </div>
             </div>
           </div>
         </div>
@@ -1011,7 +1061,7 @@
             <div class="stat-label">Valor invertido</div>
             <div
               style="
-                font-family: &quot;Cormorant Garamond&quot;, serif;
+                font-family: 'Cormorant Garamond', serif;
                 font-size: 20px;
                 color: var(--brown);
               "
@@ -1024,7 +1074,7 @@
             <div class="stat-label">Ganancia potencial</div>
             <div
               style="
-                font-family: &quot;Cormorant Garamond&quot;, serif;
+                font-family: 'Cormorant Garamond', serif;
                 font-size: 20px;
                 color: var(--success);
               "
@@ -1091,19 +1141,19 @@
           </button>
         </div>
       </div>
-     <div style="margin-bottom: 14px; display: flex; gap: 8px; flex-wrap: wrap;">
-  <button class="btn btn-sm btn-outline" onclick="filtrarVentas('hoy')" id="f-hoy" style="flex: 1">Hoy</button>
-  <button class="btn btn-sm btn-outline" onclick="filtrarVentas('semana')" id="f-sem" style="flex: 1">Semana</button>
-  <button class="btn btn-sm btn-outline" onclick="filtrarVentas('mes')" id="f-mes" style="flex: 1">Mes</button>
-  <button class="btn btn-sm btn-outline" onclick="filtrarVentas('todas')" id="f-all" style="flex: 1">Todas</button>
-  <button class="btn btn-sm btn-outline" onclick="toggleFechaEspecifica()" id="f-fecha" style="flex: 1">📅</button>
-</div>
-<div id="fecha-especifica-wrap" style="display:none; margin-bottom: 12px;">
-  <div style="display: flex; gap: 8px; align-items: center;">
-    <input type="date" id="f-fecha-input" style="flex:1; min-width:0;" />
-    <button class="btn btn-sm btn-primary" style="width:auto; white-space:nowrap; flex-shrink:0;" onclick="filtrarVentas('fecha')">Buscar</button>
-  </div>
-</div>
+      <div style="margin-bottom: 14px; display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn btn-sm btn-outline" onclick="filtrarVentas('hoy')" id="f-hoy" style="flex: 1">Hoy</button>
+        <button class="btn btn-sm btn-outline" onclick="filtrarVentas('semana')" id="f-sem" style="flex: 1">Semana</button>
+        <button class="btn btn-sm btn-outline" onclick="filtrarVentas('mes')" id="f-mes" style="flex: 1">Mes</button>
+        <button class="btn btn-sm btn-outline" onclick="filtrarVentas('todas')" id="f-all" style="flex: 1">Todas</button>
+        <button class="btn btn-sm btn-outline" onclick="toggleFechaEspecifica()" id="f-fecha" style="flex: 1">📅</button>
+      </div>
+      <div id="fecha-especifica-wrap" style="display:none; margin-bottom: 12px;">
+        <div style="display: flex; gap: 8px; align-items: center;">
+          <input type="date" id="f-fecha-input" style="flex:1; min-width:0;" />
+          <button class="btn btn-sm btn-primary" style="width:auto; white-space:nowrap; flex-shrink:0;" onclick="filtrarVentas('fecha')">Buscar</button>
+        </div>
+      </div>
       <div id="lista-ventas"></div>
     </section>
 
@@ -1162,7 +1212,7 @@
       <div class="card">
         <div
           style="
-            font-family: &quot;Cormorant Garamond&quot;, serif;
+            font-family: 'Cormorant Garamond', serif;
             font-size: 17px;
             color: var(--brown);
             margin-bottom: 12px;
@@ -1299,11 +1349,11 @@
         <div class="row2">
           <div class="form-group">
             <label>Cantidad</label
-            ><input type="number" id="v-cantidad" value="1" min="1" />
+            ><input type="number" id="v-cantidad" value="1" min="1" oninput="calcModalPost()" />
           </div>
           <div class="form-group">
             <label>Precio venta (S/)</label
-            ><input type="number" id="v-precio" step="0.5" />
+            ><input type="number" id="v-precio" step="0.5" oninput="calcModalPost()" />
           </div>
         </div>
         <div class="form-group">
@@ -1341,6 +1391,34 @@
               onclick="setSeg('pago', 'efectivo')"
             >
               💵 Efectivo
+            </div>
+            <div
+              class="seg-btn"
+              id="pago-post"
+              onclick="setSeg('pago', 'post')"
+            >
+              🏦 POST
+            </div>
+          </div>
+          <!-- Info POST en modal venta -->
+          <div class="post-info-card" id="modal-post-info" style="margin-top:8px;">
+            <div style="margin-bottom:8px;font-weight:500;">🏦 Detalle POST</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <label style="text-transform:none;letter-spacing:0;font-size:12px;color:#1a4a7a;margin:0;white-space:nowrap;">Cobro del POST (S/):</label>
+              <input type="number" id="modal-post-cobro-input" placeholder="Ej: 2" step="0.5" min="0"
+                style="border:1.5px solid #b3d4f0;background:#fff;padding:6px 10px;font-size:13px;width:90px;flex-shrink:0;"
+                oninput="calcModalPost()" />
+            </div>
+            <div style="font-size:12px;display:flex;flex-direction:column;gap:4px;">
+              <div style="display:flex;justify-content:space-between;">
+                <span>Venta:</span><span>S/ <strong id="modal-post-venta">0.00</strong></span>
+              </div>
+              <div style="display:flex;justify-content:space-between;">
+                <span>Cobro POST:</span><span style="color:#c0392b;">− S/ <strong id="modal-post-cobro">0.00</strong></span>
+              </div>
+              <div style="display:flex;justify-content:space-between;border-top:1px solid #b3d4f0;padding-top:4px;margin-top:2px;">
+                <span><strong>Ingreso neto:</strong></span><span style="color:#1a6b1a;"><strong>S/ <span id="modal-post-neto">0.00</span></strong></span>
+              </div>
             </div>
           </div>
         </div>
@@ -1386,11 +1464,11 @@
         <div class="row2">
           <div class="form-group">
             <label>Cantidad</label
-            ><input type="number" id="ev-cantidad" min="1" />
+            ><input type="number" id="ev-cantidad" min="1" oninput="calcEditPost()" />
           </div>
           <div class="form-group">
             <label>Precio venta (S/)</label
-            ><input type="number" id="ev-precio" step="0.5" />
+            ><input type="number" id="ev-precio" step="0.5" oninput="calcEditPost()" />
           </div>
         </div>
         <div class="form-group">
@@ -1428,6 +1506,34 @@
               onclick="setEditSeg('pago', 'efectivo')"
             >
               💵 Efectivo
+            </div>
+            <div
+              class="seg-btn"
+              id="epago-post"
+              onclick="setEditSeg('pago', 'post')"
+            >
+              🏦 POST
+            </div>
+          </div>
+          <!-- Info POST en modal editar venta -->
+          <div class="post-info-card" id="edit-post-info" style="margin-top:8px;">
+            <div style="margin-bottom:8px;font-weight:500;">🏦 Detalle POST</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              <label style="text-transform:none;letter-spacing:0;font-size:12px;color:#1a4a7a;margin:0;white-space:nowrap;">Cobro del POST (S/):</label>
+              <input type="number" id="edit-post-cobro-input" placeholder="Ej: 2" step="0.5" min="0"
+                style="border:1.5px solid #b3d4f0;background:#fff;padding:6px 10px;font-size:13px;width:90px;flex-shrink:0;"
+                oninput="calcEditPost()" />
+            </div>
+            <div style="font-size:12px;display:flex;flex-direction:column;gap:4px;">
+              <div style="display:flex;justify-content:space-between;">
+                <span>Venta:</span><span>S/ <strong id="edit-post-venta">0.00</strong></span>
+              </div>
+              <div style="display:flex;justify-content:space-between;">
+                <span>Cobro POST:</span><span style="color:#c0392b;">− S/ <strong id="edit-post-cobro">0.00</strong></span>
+              </div>
+              <div style="display:flex;justify-content:space-between;border-top:1px solid #b3d4f0;padding-top:4px;margin-top:2px;">
+                <span><strong>Ingreso neto:</strong></span><span style="color:#1a6b1a;"><strong>S/ <span id="edit-post-neto">0.00</span></strong></span>
+              </div>
             </div>
           </div>
         </div>
@@ -1590,19 +1696,19 @@
         appId: "1:412493639284:web:b34434d6f23056115fab21",
       };
 
-  window.toggleFechaEspecifica = () => {
-  const wrap = document.getElementById('fecha-especifica-wrap');
-  const btn = document.getElementById('f-fecha');
-  const visible = wrap.style.display !== 'none';
-  wrap.style.display = visible ? 'none' : 'flex';
-  btn.classList.toggle('btn-primary', !visible);
-  if (!visible) {
-    document.getElementById('f-fecha-input').value = fechaHoy();
-    filtrarVentas('fecha'); // ← busca automáticamente al abrir
-  } else {
-    filtrarVentas(filtroActual === 'fecha' ? 'hoy' : filtroActual);
-  }
-};
+      window.toggleFechaEspecifica = () => {
+        const wrap = document.getElementById('fecha-especifica-wrap');
+        const btn = document.getElementById('f-fecha');
+        const visible = wrap.style.display !== 'none';
+        wrap.style.display = visible ? 'none' : 'flex';
+        btn.classList.toggle('btn-primary', !visible);
+        if (!visible) {
+          document.getElementById('f-fecha-input').value = fechaHoy();
+          filtrarVentas('fecha');
+        } else {
+          filtrarVentas(filtroActual === 'fecha' ? 'hoy' : filtroActual);
+        }
+      };
 
       const db = getDatabase(initializeApp(firebaseConfig));
       let productos = {},
@@ -1617,24 +1723,16 @@
       window.setVisibleSeg = (val) => {
         productoVisible = val;
         document.getElementById("p-visible-si").classList.toggle("active", val);
-        document
-          .getElementById("p-visible-no")
-          .classList.toggle("active", !val);
+        document.getElementById("p-visible-no").classList.toggle("active", !val);
       };
       let editProductoVisible = true;
       window.setEditVisibleSeg = (val) => {
         editProductoVisible = val;
-        document
-          .getElementById("ep-visible-si")
-          .classList.toggle("active", val);
-        document
-          .getElementById("ep-visible-no")
-          .classList.toggle("active", !val);
+        document.getElementById("ep-visible-si").classList.toggle("active", val);
+        document.getElementById("ep-visible-no").classList.toggle("active", !val);
       };
-      let quickMod = "tienda",
-        quickPago = "yape";
-      let editVentaMod = "tienda",
-        editVentaPago = "yape";
+      let quickMod = "tienda", quickPago = "yape";
+      let editVentaMod = "tienda", editVentaPago = "yape";
 
       const dot = document.getElementById("sync-dot"),
         syncText = document.getElementById("sync-text");
@@ -1649,10 +1747,7 @@
 
       function fechaHoy() {
         const now = new Date();
-        const year = now.getFullYear();
-        const month = String(now.getMonth() + 1).padStart(2, "0");
-        const day = String(now.getDate()).padStart(2, "0");
-        return `${year}-${month}-${day}`;
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
       }
       document.getElementById("fechaHoy").textContent =
         new Date().toLocaleDateString("es-PE", {
@@ -1662,112 +1757,139 @@
         });
       document.getElementById("v-fecha").value = fechaHoy();
 
+      // ── HELPERS POST INFO ──────────────────────────
+      function calcPostDisplay(totalVenta, cobro, prefijo) {
+        const neto = totalVenta - cobro;
+        const ventaEl = document.getElementById(prefijo + '-post-venta');
+        const cobroEl = document.getElementById(prefijo + '-post-cobro');
+        const netoEl  = document.getElementById(prefijo + '-post-neto');
+        if (ventaEl) ventaEl.textContent = totalVenta.toFixed(2);
+        if (cobroEl) cobroEl.textContent = cobro.toFixed(2);
+        if (netoEl)  netoEl.textContent  = Math.max(0, neto).toFixed(2);
+      }
+      window.calcModalPost = () => {
+        const qty    = parseInt(document.getElementById("v-cantidad").value) || 1;
+        const precio = parseFloat(document.getElementById("v-precio").value) || 0;
+        const cobro  = parseFloat(document.getElementById("modal-post-cobro-input").value) || 0;
+        calcPostDisplay(precio * qty, cobro, "modal");
+      };
+      window.calcQuickPost = () => {
+        const qty    = parseInt(document.getElementById("quick-qty").value) || 1;
+        const precio = parseFloat(document.getElementById("quick-price").value) || 0;
+        const cobro  = parseFloat(document.getElementById("quick-post-cobro-input").value) || 0;
+        calcPostDisplay(precio * qty, cobro, "quick");
+      };
+      function mostrarPostInfo(totalVenta, prefijo) {
+        const infoEl = document.getElementById(prefijo + '-post-info');
+        if (infoEl) infoEl.classList.add('show');
+        calcPostDisplay(totalVenta, 0, prefijo);
+        // reset input
+        const inp = document.getElementById(prefijo + '-post-cobro-input');
+        if (inp) inp.value = '';
+      }
+      function ocultarPostInfo(prefijo) {
+        const infoEl = document.getElementById(prefijo + '-post-info');
+        if (infoEl) infoEl.classList.remove('show');
+      }
+
       // ── SEGMENTED ─────────────────────────────────
       window.setSeg = (tipo, val) => {
         if (tipo === "mod") {
           selMod = val;
-          document
-            .getElementById("mod-tienda")
-            .classList.toggle("active", val === "tienda");
-          document
-            .getElementById("mod-otros")
-            .classList.toggle("active", val === "otros");
+          document.getElementById("mod-tienda").classList.toggle("active", val === "tienda");
+          document.getElementById("mod-otros").classList.toggle("active", val === "otros");
         } else {
           selPago = val;
-          document
-            .getElementById("pago-yape")
-            .classList.toggle("active", val === "yape");
-          document
-            .getElementById("pago-efectivo")
-            .classList.toggle("active", val === "efectivo");
+          document.getElementById("pago-yape").classList.toggle("active", val === "yape");
+          document.getElementById("pago-efectivo").classList.toggle("active", val === "efectivo");
+          document.getElementById("pago-post").classList.toggle("active", val === "post");
+          // Mostrar/ocultar info POST
+          if (val === "post") {
+            const qty = parseInt(document.getElementById("v-cantidad").value) || 1;
+            const precio = parseFloat(document.getElementById("v-precio").value) || 0;
+            mostrarPostInfo(precio * qty, "modal");
+          } else {
+            ocultarPostInfo("modal");
+          }
         }
       };
+
       window.setQuickSeg = (tipo, val) => {
         if (tipo === "mod") {
           quickMod = val;
-          document
-            .getElementById("qmod-tienda")
-            .classList.toggle("active", val === "tienda");
-          document
-            .getElementById("qmod-otros")
-            .classList.toggle("active", val === "otros");
+          document.getElementById("qmod-tienda").classList.toggle("active", val === "tienda");
+          document.getElementById("qmod-otros").classList.toggle("active", val === "otros");
         } else {
           quickPago = val;
-          document
-            .getElementById("qpago-yape")
-            .classList.toggle("active", val === "yape");
-          document
-            .getElementById("qpago-efectivo")
-            .classList.toggle("active", val === "efectivo");
+          document.getElementById("qpago-yape").classList.toggle("active", val === "yape");
+          document.getElementById("qpago-efectivo").classList.toggle("active", val === "efectivo");
+          document.getElementById("qpago-post").classList.toggle("active", val === "post");
+          // Mostrar/ocultar info POST
+          if (val === "post") {
+            const qty = parseInt(document.getElementById("quick-qty").value) || 1;
+            const precio = parseFloat(document.getElementById("quick-price").value) || 0;
+            mostrarPostInfo(precio * qty, "quick");
+          } else {
+            ocultarPostInfo("quick");
+          }
         }
       };
+
       window.setEditSeg = (tipo, val) => {
         if (tipo === "mod") {
           editVentaMod = val;
-          document
-            .getElementById("emod-tienda")
-            .classList.toggle("active", val === "tienda");
-          document
-            .getElementById("emod-otros")
-            .classList.toggle("active", val === "otros");
+          document.getElementById("emod-tienda").classList.toggle("active", val === "tienda");
+          document.getElementById("emod-otros").classList.toggle("active", val === "otros");
         } else {
           editVentaPago = val;
-          document
-            .getElementById("epago-yape")
-            .classList.toggle("active", val === "yape");
-          document
-            .getElementById("epago-efectivo")
-            .classList.toggle("active", val === "efectivo");
+          document.getElementById("epago-yape").classList.toggle("active", val === "yape");
+          document.getElementById("epago-efectivo").classList.toggle("active", val === "efectivo");
+          document.getElementById("epago-post").classList.toggle("active", val === "post");
+          if (val === "post") {
+            const infoEl = document.getElementById("edit-post-info");
+            if (infoEl) infoEl.classList.add("show");
+            const qty   = parseInt(document.getElementById("ev-cantidad").value) || 1;
+            const precio = parseFloat(document.getElementById("ev-precio").value) || 0;
+            const cobro  = parseFloat(document.getElementById("edit-post-cobro-input").value) || 0;
+            calcPostDisplay(precio * qty, cobro, "edit");
+          } else {
+            ocultarPostInfo("edit");
+          }
         }
       };
 
       // ── TABS ──────────────────────────────────────
       window.showTab = (id) => {
-        document
-          .querySelectorAll("section")
-          .forEach((s) => s.classList.remove("active"));
-        document
-          .querySelectorAll("nav button")
-          .forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll("section").forEach((s) => s.classList.remove("active"));
+        document.querySelectorAll("nav button").forEach((b) => b.classList.remove("active"));
         document.getElementById(id).classList.add("active");
-        ["dashboard", "inventario", "catalogo", "ventas", "resumen"].forEach(
-          (t, i) => {
-            if (t === id)
-              document
-                .querySelectorAll("nav button")
-                [i].classList.add("active");
-          },
-        );
+        ["dashboard", "inventario", "catalogo", "ventas", "resumen"].forEach((t, i) => {
+          if (t === id) document.querySelectorAll("nav button")[i].classList.add("active");
+        });
         if (id === "dashboard") renderDashboard();
         if (id === "inventario") renderInventario();
         if (id === "catalogo") renderCatalogo();
         if (id === "ventas") renderVentas(filtroActual);
-        if (id === "resumen") {
-          renderResumen();
-          loadChartJs();
-        }
+        if (id === "resumen") { renderResumen(); loadChartJs(); }
       };
 
       window.openModal = (id) => {
         if (id === "modal-venta") {
           llenarSelect();
           document.getElementById("v-fecha").value = fechaHoy();
-          selMod = "tienda";
-          selPago = "yape";
-          ["mod-tienda", "mod-otros", "pago-yape", "pago-efectivo"].forEach(
-            (x) => document.getElementById(x).classList.remove("active"),
+          selMod = "tienda"; selPago = "yape";
+          ["mod-tienda", "mod-otros", "pago-yape", "pago-efectivo", "pago-post"].forEach(
+            (x) => document.getElementById(x).classList.remove("active")
           );
           document.getElementById("mod-tienda").classList.add("active");
           document.getElementById("pago-yape").classList.add("active");
+          ocultarPostInfo("modal");
         }
         document.getElementById(id).classList.add("open");
       };
-      window.closeModal = (id) =>
-        document.getElementById(id).classList.remove("open");
+      window.closeModal = (id) => document.getElementById(id).classList.remove("open");
       document.querySelectorAll(".modal-overlay").forEach((m) =>
-        m.addEventListener("click", (e) => {
-          if (e.target === m) m.classList.remove("open");
-        }),
+        m.addEventListener("click", (e) => { if (e.target === m) m.classList.remove("open"); })
       );
 
       function toast(msg) {
@@ -1783,8 +1905,7 @@
         productos = snap.val() || {};
         renderDashboard();
         renderCatalogo();
-        const busquedaActual =
-          document.getElementById("inv-busqueda")?.value || "";
+        const busquedaActual = document.getElementById("inv-busqueda")?.value || "";
         if (!busquedaActual) renderInventario();
       });
       onValue(ref(db, "ventas"), (snap) => {
@@ -1797,8 +1918,7 @@
         renderDashboard();
         renderVentas(filtroActual);
         renderResumen();
-        if (document.getElementById("resumen").classList.contains("active"))
-          drawCharts();
+        if (document.getElementById("resumen").classList.contains("active")) drawCharts();
       });
       setTimeout(() => {
         document.getElementById("loading").style.display = "none";
@@ -1809,10 +1929,7 @@
       let metaMes = parseFloat(localStorage.getItem("muff_meta") || "0");
       window.guardarMeta = () => {
         const val = parseFloat(document.getElementById("meta-input").value);
-        if (isNaN(val) || val <= 0) {
-          toast("⚠️ Ingresa un monto válido");
-          return;
-        }
+        if (isNaN(val) || val <= 0) { toast("⚠️ Ingresa un monto válido"); return; }
         metaMes = val;
         localStorage.setItem("muff_meta", val);
         closeModal("modal-meta");
@@ -1831,8 +1948,7 @@
           objEl.textContent = "Toca ✏️ para poner una meta";
           return;
         }
-        const pct = Math.min(100, (totalMes / metaMes) * 100),
-          done = pct >= 100;
+        const pct = Math.min(100, (totalMes / metaMes) * 100), done = pct >= 100;
         pctEl.textContent = done ? "🎉 ¡Meta lograda!" : pct.toFixed(0) + "%";
         pctEl.className = "meta-pct" + (done ? " done" : "");
         barEl.style.width = pct + "%";
@@ -1847,27 +1963,36 @@
         if (!v) return;
         document.getElementById("ev-id").value = id;
         document.getElementById("ev-fecha").value = v.fecha;
-        document.getElementById("ev-producto").value =
-          `${v.productoEmoji} ${v.productoNombre}`;
+        document.getElementById("ev-producto").value = `${v.productoEmoji} ${v.productoNombre}`;
         document.getElementById("ev-cantidad").value = v.cantidad;
         document.getElementById("ev-precio").value = v.precio;
         document.getElementById("ev-nota").value = v.nota || "";
         editVentaMod = v.modalidad || "tienda";
         editVentaPago = v.pago || "yape";
-        ["emod-tienda", "emod-otros", "epago-yape", "epago-efectivo"].forEach(
-          (x) => document.getElementById(x).classList.remove("active"),
+        ["emod-tienda", "emod-otros", "epago-yape", "epago-efectivo", "epago-post"].forEach(
+          (x) => document.getElementById(x).classList.remove("active")
         );
-        document
-          .getElementById(
-            editVentaMod === "tienda" ? "emod-tienda" : "emod-otros",
-          )
-          .classList.add("active");
-        document
-          .getElementById(
-            editVentaPago === "yape" ? "epago-yape" : "epago-efectivo",
-          )
-          .classList.add("active");
+        document.getElementById(editVentaMod === "tienda" ? "emod-tienda" : "emod-otros").classList.add("active");
+        const pagoMap = { yape: "epago-yape", efectivo: "epago-efectivo", post: "epago-post" };
+        document.getElementById(pagoMap[editVentaPago] || "epago-yape").classList.add("active");
+        // Mostrar/ocultar POST info con valor guardado
+        if (editVentaPago === "post") {
+          const infoEl = document.getElementById("edit-post-info");
+          if (infoEl) infoEl.classList.add("show");
+          const inp = document.getElementById("edit-post-cobro-input");
+          if (inp) inp.value = v.cobroPost || "";
+          calcPostDisplay(v.precio * v.cantidad, v.cobroPost || 0, "edit");
+        } else {
+          ocultarPostInfo("edit");
+        }
         openModal("modal-editar-venta");
+      };
+
+      window.calcEditPost = () => {
+        const qty    = parseInt(document.getElementById("ev-cantidad").value) || 1;
+        const precio = parseFloat(document.getElementById("ev-precio").value) || 0;
+        const cobro  = parseFloat(document.getElementById("edit-post-cobro-input").value) || 0;
+        calcPostDisplay(precio * qty, cobro, "edit");
       };
 
       window.guardarEdicionVenta = async () => {
@@ -1878,35 +2003,26 @@
         const precio = parseFloat(document.getElementById("ev-precio").value);
         const fecha = document.getElementById("ev-fecha").value;
         const nota = document.getElementById("ev-nota").value;
-        if (isNaN(cantidad) || isNaN(precio) || !fecha) {
-          toast("⚠️ Completa los campos");
-          return;
-        }
+        if (isNaN(cantidad) || isNaN(precio) || !fecha) { toast("⚠️ Completa los campos"); return; }
         const costo = v.costo || 0;
+        const cobroPost = editVentaPago === "post"
+          ? (parseFloat(document.getElementById("edit-post-cobro-input").value) || 0) : 0;
         setSyncing();
-        // Ajustar stock del producto: devolver anterior, descontar nuevo
         const stockDiff = v.cantidad - cantidad;
         if (v.productoId && productos[v.productoId]) {
           await update(ref(db, "productos/" + v.productoId), {
-            stock: Math.max(
-              0,
-              (productos[v.productoId].stock || 0) + stockDiff,
-            ),
-            vendidos: Math.max(
-              0,
-              (productos[v.productoId].vendidos || 0) - stockDiff,
-            ),
+            stock: Math.max(0, (productos[v.productoId].stock || 0) + stockDiff),
+            vendidos: Math.max(0, (productos[v.productoId].vendidos || 0) - stockDiff),
           });
         }
         await update(ref(db, "ventas/" + id), {
-          cantidad,
-          precio,
+          cantidad, precio,
           total: precio * cantidad,
-          ganancia: (precio - costo) * cantidad,
+          ganancia: (precio - costo) * cantidad - cobroPost,
           modalidad: editVentaMod,
           pago: editVentaPago,
-          nota,
-          fecha,
+          cobroPost,
+          nota, fecha,
         });
         setOnline();
         closeModal("modal-editar-venta");
@@ -1918,14 +2034,10 @@
         if (!v) return;
         if (!confirm(`¿Eliminar venta de ${v.productoNombre}?`)) return;
         setSyncing();
-        // Devolver stock al producto
         if (v.productoId && productos[v.productoId]) {
           await update(ref(db, "productos/" + v.productoId), {
             stock: (productos[v.productoId].stock || 0) + v.cantidad,
-            vendidos: Math.max(
-              0,
-              (productos[v.productoId].vendidos || 0) - v.cantidad,
-            ),
+            vendidos: Math.max(0, (productos[v.productoId].vendidos || 0) - v.cantidad),
           });
         }
         await remove(ref(db, "ventas/" + id));
@@ -1947,21 +2059,13 @@
         document.getElementById("edit-minstock").value = p.minstock || 2;
         document.getElementById("edit-gan-preview").style.display = "none";
         const prev = document.getElementById("edit-foto-preview");
-        if (p.foto) {
-          prev.src = p.foto;
-          prev.style.display = "block";
-        } else {
-          prev.style.display = "none";
-        }
+        if (p.foto) { prev.src = p.foto; prev.style.display = "block"; }
+        else prev.style.display = "none";
         delete document.getElementById("edit-foto").dataset.compressed;
         document.getElementById("edit-foto").value = "";
         editProductoVisible = p.visible !== false;
-        document
-          .getElementById("ep-visible-si")
-          .classList.toggle("active", editProductoVisible);
-        document
-          .getElementById("ep-visible-no")
-          .classList.toggle("active", !editProductoVisible);
+        document.getElementById("ep-visible-si").classList.toggle("active", editProductoVisible);
+        document.getElementById("ep-visible-no").classList.toggle("active", !editProductoVisible);
         calcEditPreview();
         openModal("modal-editar");
       };
@@ -1983,27 +2087,15 @@
           const img = new Image();
           img.onload = () => {
             const MAX = 500;
-            let w = img.width,
-              h = img.height;
-            if (w > h) {
-              if (w > MAX) {
-                h = Math.round((h * MAX) / w);
-                w = MAX;
-              }
-            } else {
-              if (h > MAX) {
-                w = Math.round((w * MAX) / h);
-                h = MAX;
-              }
-            }
+            let w = img.width, h = img.height;
+            if (w > h) { if (w > MAX) { h = Math.round((h * MAX) / w); w = MAX; } }
+            else { if (h > MAX) { w = Math.round((w * MAX) / h); h = MAX; } }
             const c = document.createElement("canvas");
-            c.width = w;
-            c.height = h;
+            c.width = w; c.height = h;
             c.getContext("2d").drawImage(img, 0, 0, w, h);
             const comp = c.toDataURL("image/jpeg", 0.7);
             const prev = document.getElementById("edit-foto-preview");
-            prev.src = comp;
-            prev.style.display = "block";
+            prev.src = comp; prev.style.display = "block";
             input.dataset.compressed = comp;
           };
           img.src = e.target.result;
@@ -2015,29 +2107,14 @@
         const nombre = document.getElementById("edit-nombre").value.trim();
         const desc = document.getElementById("edit-desc").value.trim();
         const emoji = document.getElementById("edit-emoji").value;
-        const costo =
-          parseFloat(document.getElementById("edit-costo").value) || 0;
+        const costo = parseFloat(document.getElementById("edit-costo").value) || 0;
         const precio = parseFloat(document.getElementById("edit-precio").value);
         const stock = parseInt(document.getElementById("edit-stock").value);
-        const minstock =
-          parseInt(document.getElementById("edit-minstock").value) || 2;
+        const minstock = parseInt(document.getElementById("edit-minstock").value) || 2;
         const fotoInput = document.getElementById("edit-foto");
-        if (!nombre || isNaN(precio) || isNaN(stock)) {
-          toast("⚠️ Completa nombre, precio y stock");
-          return;
-        }
-        const updates = {
-          nombre,
-          desc,
-          emoji,
-          costo,
-          precio,
-          stock,
-          minstock,
-          visible: editProductoVisible,
-        };
-        if (fotoInput.dataset.compressed)
-          updates.foto = fotoInput.dataset.compressed;
+        if (!nombre || isNaN(precio) || isNaN(stock)) { toast("⚠️ Completa nombre, precio y stock"); return; }
+        const updates = { nombre, desc, emoji, costo, precio, stock, minstock, visible: editProductoVisible };
+        if (fotoInput.dataset.compressed) updates.foto = fotoInput.dataset.compressed;
         setSyncing();
         await update(ref(db, "productos/" + id), updates);
         setOnline();
@@ -2063,27 +2140,15 @@
           const img = new Image();
           img.onload = () => {
             const MAX = 500;
-            let w = img.width,
-              h = img.height;
-            if (w > h) {
-              if (w > MAX) {
-                h = Math.round((h * MAX) / w);
-                w = MAX;
-              }
-            } else {
-              if (h > MAX) {
-                w = Math.round((w * MAX) / h);
-                h = MAX;
-              }
-            }
+            let w = img.width, h = img.height;
+            if (w > h) { if (w > MAX) { h = Math.round((h * MAX) / w); w = MAX; } }
+            else { if (h > MAX) { w = Math.round((w * MAX) / h); h = MAX; } }
             const c = document.createElement("canvas");
-            c.width = w;
-            c.height = h;
+            c.width = w; c.height = h;
             c.getContext("2d").drawImage(img, 0, 0, w, h);
             const comp = c.toDataURL("image/jpeg", 0.7);
             const prev = document.getElementById("p-foto-preview");
-            prev.src = comp;
-            prev.style.display = "block";
+            prev.src = comp; prev.style.display = "block";
             input.dataset.compressed = comp;
           };
           img.src = e.target.result;
@@ -2098,31 +2163,16 @@
         const costo = parseFloat(document.getElementById("p-costo").value) || 0;
         const precio = parseFloat(document.getElementById("p-precio").value);
         const stock = parseInt(document.getElementById("p-stock").value);
-        const minstock =
-          parseInt(document.getElementById("p-minstock").value) || 2;
+        const minstock = parseInt(document.getElementById("p-minstock").value) || 2;
         const fotoInput = document.getElementById("p-foto");
         const foto = fotoInput.dataset.compressed || null;
-        if (!nombre || isNaN(precio) || isNaN(stock)) {
-          toast("⚠️ Completa nombre, precio y stock");
-          return;
-        }
+        if (!nombre || isNaN(precio) || isNaN(stock)) { toast("⚠️ Completa nombre, precio y stock"); return; }
         setSyncing();
-        await push(ref(db, "productos"), {
-          nombre,
-          desc,
-          emoji,
-          costo,
-          precio,
-          stock,
-          minstock,
-          vendidos: 0,
-          foto,
-          visible: productoVisible,
-        });
+        await push(ref(db, "productos"), { nombre, desc, emoji, costo, precio, stock, minstock, vendidos: 0, foto, visible: productoVisible });
         setOnline();
         closeModal("modal-producto");
         ["p-nombre", "p-desc", "p-precio", "p-costo", "p-stock"].forEach(
-          (id) => (document.getElementById(id).value = ""),
+          (id) => (document.getElementById(id).value = "")
         );
         document.getElementById("p-foto-preview").style.display = "none";
         document.getElementById("p-foto").value = "";
@@ -2141,9 +2191,7 @@
         const p = productos[id];
         if (!p) return;
         setSyncing();
-        await update(ref(db, "productos/" + id), {
-          stock: Math.max(0, (p.stock || 0) + delta),
-        });
+        await update(ref(db, "productos/" + id), { stock: Math.max(0, (p.stock || 0) + delta) });
         setOnline();
       };
 
@@ -2155,7 +2203,14 @@
         });
         sel.onchange = () => {
           const p = productos[sel.value];
-          if (p) document.getElementById("v-precio").value = p.precio;
+          if (p) {
+            document.getElementById("v-precio").value = p.precio;
+            // Actualizar info POST si está seleccionado
+            if (selPago === "post") {
+              const qty = parseInt(document.getElementById("v-cantidad").value) || 1;
+              mostrarPostInfo(p.precio * qty, "modal");
+            }
+          }
         };
       }
 
@@ -2165,35 +2220,27 @@
         const precio = parseFloat(document.getElementById("v-precio").value);
         const nota = document.getElementById("v-nota").value;
         const fecha = document.getElementById("v-fecha").value || fechaHoy();
-        if (!pid || isNaN(cantidad) || isNaN(precio)) {
-          toast("⚠️ Completa todos los campos");
-          return;
-        }
+        if (!pid || isNaN(cantidad) || isNaN(precio)) { toast("⚠️ Completa todos los campos"); return; }
         const p = productos[pid];
         if (!p) return;
-        if (p.stock < cantidad) {
-          toast("⚠️ Stock insuficiente");
-          return;
-        }
+        if (p.stock < cantidad) { toast("⚠️ Stock insuficiente"); return; }
         const costo = p.costo || 0;
+        const cobroPost = selPago === "post"
+          ? (parseFloat(document.getElementById("modal-post-cobro-input").value) || 0) : 0;
         setSyncing();
         await push(ref(db, "ventas"), {
           productoId: pid,
           productoNombre: p.nombre,
           productoEmoji: p.emoji,
-          cantidad,
-          precio,
+          cantidad, precio,
           total: precio * cantidad,
           costo,
-          ganancia: (precio - costo) * cantidad,
+          ganancia: (precio - costo) * cantidad - cobroPost,
           modalidad: selMod,
           pago: selPago,
-          nota,
-          fecha,
-          hora: new Date().toLocaleTimeString("es-PE", {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
+          cobroPost,
+          nota, fecha,
+          hora: new Date().toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" }),
         });
         await update(ref(db, "productos/" + pid), {
           stock: p.stock - cantidad,
@@ -2213,43 +2260,42 @@
           `${quickSelected.emoji} ${quickSelected.nombre} · Stock: ${quickSelected.stock}`;
         document.getElementById("quick-price").value = quickSelected.precio;
         document.getElementById("quick-qty").value = 1;
+        // Reset pago a yape por defecto
+        quickPago = "yape";
+        ["qpago-yape", "qpago-efectivo", "qpago-post"].forEach(x => document.getElementById(x).classList.remove("active"));
+        document.getElementById("qpago-yape").classList.add("active");
+        ocultarPostInfo("quick");
       };
       window.cancelarVentaRapida = () => {
         quickSelected = null;
         document.getElementById("quick-selected").style.display = "none";
+        ocultarPostInfo("quick");
       };
       window.confirmarVentaRapida = async () => {
         if (!quickSelected) return;
         const cantidad = parseInt(document.getElementById("quick-qty").value);
         const precio = parseFloat(document.getElementById("quick-price").value);
-        if (isNaN(cantidad) || isNaN(precio) || cantidad < 1) {
-          toast("⚠️ Revisa los campos");
-          return;
-        }
+        if (isNaN(cantidad) || isNaN(precio) || cantidad < 1) { toast("⚠️ Revisa los campos"); return; }
         const p = productos[quickSelected.id];
-        if (!p || p.stock < cantidad) {
-          toast("⚠️ Stock insuficiente");
-          return;
-        }
+        if (!p || p.stock < cantidad) { toast("⚠️ Stock insuficiente"); return; }
         const costo = p.costo || 0;
+        const cobroPost = quickPago === "post"
+          ? (parseFloat(document.getElementById("quick-post-cobro-input").value) || 0) : 0;
         setSyncing();
         await push(ref(db, "ventas"), {
           productoId: quickSelected.id,
           productoNombre: p.nombre,
           productoEmoji: p.emoji,
-          cantidad,
-          precio,
+          cantidad, precio,
           total: precio * cantidad,
           costo,
-          ganancia: (precio - costo) * cantidad,
+          ganancia: (precio - costo) * cantidad - cobroPost,
           modalidad: quickMod,
           pago: quickPago,
+          cobroPost,
           nota: "",
           fecha: fechaHoy(),
-          hora: new Date().toLocaleTimeString("es-PE", {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
+          hora: new Date().toLocaleTimeString("es-PE", { hour: "2-digit", minute: "2-digit" }),
         });
         await update(ref(db, "productos/" + quickSelected.id), {
           stock: p.stock - cantidad,
@@ -2262,45 +2308,26 @@
 
       // ── RENDERS ───────────────────────────────────
       function renderDashboard() {
-        const hoy = fechaHoy(),
-          lv = Object.values(ventas),
-          lp = Object.values(productos);
+        const hoy = fechaHoy(), lv = Object.values(ventas), lp = Object.values(productos);
         const vh = lv.filter((v) => v.fecha === hoy);
-        document.getElementById("stat-ventashoy").textContent =
-          `S/ ${vh.reduce((a, v) => a + v.total, 0).toFixed(2)}`;
-        document.getElementById("stat-cantventas").textContent =
-          `${vh.length} venta${vh.length !== 1 ? "s" : ""}`;
-        document.getElementById("stat-ghoy").textContent =
-          `S/ ${vh.reduce((a, v) => a + (v.ganancia || 0), 0).toFixed(2)}`;
-        document.getElementById("stat-stockbajo").textContent = lp.filter(
-          (p) => p.stock <= p.minstock,
-        ).length;
-        document.getElementById("stat-totalventas").textContent =
-          `S/ ${lv.reduce((a, v) => a + v.total, 0).toFixed(2)}`;
+        document.getElementById("stat-ventashoy").textContent = `S/ ${vh.reduce((a, v) => a + v.total, 0).toFixed(2)}`;
+        document.getElementById("stat-cantventas").textContent = `${vh.length} venta${vh.length !== 1 ? "s" : ""}`;
+        document.getElementById("stat-ghoy").textContent = `S/ ${vh.reduce((a, v) => a + (v.ganancia || 0), 0).toFixed(2)}`;
+        document.getElementById("stat-stockbajo").textContent = lp.filter((p) => p.stock <= p.minstock).length;
+        document.getElementById("stat-totalventas").textContent = `S/ ${lv.reduce((a, v) => a + v.total, 0).toFixed(2)}`;
         const alertas = document.getElementById("alertas-stock");
         alertas.innerHTML = "";
-        const cero = lp.filter((p) => p.stock === 0),
-          bajo = lp.filter((p) => p.stock > 0 && p.stock <= p.minstock);
-        if (cero.length)
-          alertas.innerHTML += `<div class="alert alert-warn">⚠️ Sin stock: ${cero.map((p) => p.emoji + " " + p.nombre).join(", ")}</div>`;
-        if (bajo.length)
-          alertas.innerHTML += `<div class="alert alert-warn">📦 Stock bajo: ${bajo.map((p) => p.emoji + " " + p.nombre + " (" + p.stock + ")").join(", ")}</div>`;
+        const cero = lp.filter((p) => p.stock === 0), bajo = lp.filter((p) => p.stock > 0 && p.stock <= p.minstock);
+        if (cero.length) alertas.innerHTML += `<div class="alert alert-warn">⚠️ Sin stock: ${cero.map((p) => p.emoji + " " + p.nombre).join(", ")}</div>`;
+        if (bajo.length) alertas.innerHTML += `<div class="alert alert-warn">📦 Stock bajo: ${bajo.map((p) => p.emoji + " " + p.nombre + " (" + p.stock + ")").join(", ")}</div>`;
         const el = document.getElementById("quick-products");
         const disp = Object.entries(productos).filter(([, p]) => p.stock > 0);
-        el.innerHTML =
-          disp.length === 0
-            ? '<div style="grid-column:span 2;text-align:center;color:var(--text-light);font-size:13px;padding:20px;">Agrega productos en Inventario</div>'
-            : disp
-                .map(
-                  ([
-                    id,
-                    p,
-                  ]) => `<div class="quick-btn" onclick="selectQuick('${id}')">
-            ${p.foto ? `<img src="${p.foto}" alt="">` : `<div class="qb-emoji">${p.emoji}</div>`}
-            <div class="qb-name">${p.nombre}</div><div class="qb-price">S/ ${p.precio}</div><div class="qb-stock">Stock: ${p.stock}</div>
-          </div>`,
-                )
-                .join("");
+        el.innerHTML = disp.length === 0
+          ? '<div style="grid-column:span 2;text-align:center;color:var(--text-light);font-size:13px;padding:20px;">Agrega productos en Inventario</div>'
+          : disp.map(([id, p]) => `<div class="quick-btn" onclick="selectQuick('${id}')">
+              ${p.foto ? `<img src="${p.foto}" alt="">` : `<div class="qb-emoji">${p.emoji}</div>`}
+              <div class="qb-name">${p.nombre}</div><div class="qb-price">S/ ${p.precio}</div><div class="qb-stock">Stock: ${p.stock}</div>
+            </div>`).join("");
       }
 
       window.renderInventarioBusqueda = () => {
@@ -2308,56 +2335,33 @@
       };
 
       function renderInventario(busquedaForzada) {
-        // ← también cambia esta línea
-        const busqueda = (
-          busquedaForzada ??
-          document.getElementById("inv-busqueda")?.value ??
-          ""
-        )
-          .toLowerCase()
-          .trim();
+        const busqueda = (busquedaForzada ?? document.getElementById("inv-busqueda")?.value ?? "").toLowerCase().trim();
         const el = document.getElementById("lista-inventario");
         const lp = Object.values(productos);
         const totalInv = lp.reduce((a, p) => (p.costo || 0) * p.stock + a, 0);
-        const totalGanPot = lp.reduce(
-          (a, p) => (p.precio - (p.costo || 0)) * p.stock + a,
-          0,
-        );
+        const totalGanPot = lp.reduce((a, p) => (p.precio - (p.costo || 0)) * p.stock + a, 0);
         if (lp.length > 0) {
           document.getElementById("inv-resumen").style.display = "block";
-          document.getElementById("inv-costo").textContent =
-            `S/ ${totalInv.toFixed(2)}`;
-          document.getElementById("inv-ganpot").textContent =
-            `S/ ${totalGanPot.toFixed(2)}`;
+          document.getElementById("inv-costo").textContent = `S/ ${totalInv.toFixed(2)}`;
+          document.getElementById("inv-ganpot").textContent = `S/ ${totalGanPot.toFixed(2)}`;
         } else document.getElementById("inv-resumen").style.display = "none";
         let entries = Object.entries(productos);
-        if (busqueda)
-          entries = entries.filter(
-            ([, p]) =>
-              p.nombre.toLowerCase().includes(busqueda) ||
-              (p.desc || "").toLowerCase().includes(busqueda),
-          );
+        if (busqueda) entries = entries.filter(([, p]) => p.nombre.toLowerCase().includes(busqueda) || (p.desc || "").toLowerCase().includes(busqueda));
         if (!entries.length) {
           el.innerHTML = busqueda
             ? `<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">Sin resultados para "${busqueda}"</div></div>`
             : '<div class="empty"><div class="empty-icon">💍</div><div class="empty-text">Agrega tu primera joyita</div></div>';
           return;
         }
-        el.innerHTML =
-          '<div class="card">' +
-          entries
-            .map(([id, p]) => {
-              const badge =
-                p.stock === 0
-                  ? `<span class="stock-badge stock-zero">Sin stock</span>`
-                  : p.stock <= p.minstock
-                    ? `<span class="stock-badge stock-low">⚠️ ${p.stock} uds</span>`
-                    : `<span class="stock-badge stock-ok">${p.stock} uds</span>`;
-              const thumb = p.foto
-                ? `<img class="product-thumb" src="${p.foto}">`
-                : `<div class="product-emoji-box">${p.emoji}</div>`;
-              const gan = p.precio - (p.costo || 0);
-              return `<div class="product-item">${thumb}
+        el.innerHTML = '<div class="card">' + entries.map(([id, p]) => {
+          const badge = p.stock === 0
+            ? `<span class="stock-badge stock-zero">Sin stock</span>`
+            : p.stock <= p.minstock
+              ? `<span class="stock-badge stock-low">⚠️ ${p.stock} uds</span>`
+              : `<span class="stock-badge stock-ok">${p.stock} uds</span>`;
+          const thumb = p.foto ? `<img class="product-thumb" src="${p.foto}">` : `<div class="product-emoji-box">${p.emoji}</div>`;
+          const gan = p.precio - (p.costo || 0);
+          return `<div class="product-item">${thumb}
             <div class="product-info">
               <div class="product-name">${p.nombre}</div>
               <div class="product-prices"><span class="price-sell">S/ ${p.precio.toFixed(2)}</span>${p.costo > 0 ? `<span class="price-cost">Costo: S/ ${p.costo.toFixed(2)}</span><span class="price-gan">+S/ ${gan.toFixed(2)}</span>` : ""}</div>
@@ -2370,75 +2374,61 @@
               <button class="btn btn-sm btn-danger" onclick="eliminarProducto('${id}')">Eliminar</button>
             </div>
           </div>`;
-            })
-            .join("") +
-          "</div>";
+        }).join("") + "</div>";
       }
 
       function renderCatalogo() {
         const el = document.getElementById("cat-grid"),
-          entries = Object.entries(productos).filter(
-            ([, p]) => p.visible !== false,
-          );
+          entries = Object.entries(productos).filter(([, p]) => p.visible !== false);
         if (!entries.length) {
-          el.innerHTML =
-            '<div class="empty" style="grid-column:span 2"><div class="empty-icon">📖</div><div class="empty-text">Agrega productos<br>para ver el catálogo</div></div>';
+          el.innerHTML = '<div class="empty" style="grid-column:span 2"><div class="empty-icon">📖</div><div class="empty-text">Agrega productos<br>para ver el catálogo</div></div>';
           return;
         }
-        el.innerHTML = entries
-          .map(
-            ([, p]) => `<div class="cat-card">
+        el.innerHTML = entries.map(([, p]) => `<div class="cat-card">
           ${p.foto ? `<img class="cat-card-img" src="${p.foto}" alt="${p.nombre}">` : `<div class="cat-card-emoji">${p.emoji}</div>`}
           <div class="cat-card-body"><div class="cat-card-name">${p.nombre}</div>${p.desc ? `<div class="cat-card-desc">${p.desc}</div>` : ""}<div class="cat-card-price">S/ ${p.precio.toFixed(2)}</div></div>
-        </div>`,
-          )
-          .join("");
+        </div>`).join("");
       }
 
       let filtroActual = "hoy";
-     window.filtrarVentas = (f) => {
-  filtroActual = f;
-  ["hoy", "sem", "mes", "all"].forEach((x) => {
-    const el = document.getElementById("f-" + x);
-    if (el) el.classList.remove("btn-primary");
-  });
-  if (f !== "fecha") {
-    document.getElementById("fecha-especifica-wrap").style.display = "none";
-    document.getElementById("f-fecha").classList.remove("btn-primary");
-    const map = { hoy: "f-hoy", semana: "f-sem", mes: "f-mes", todas: "f-all" };
-    if (map[f]) document.getElementById(map[f]).classList.add("btn-primary");
-  }
-  renderVentas(f);
-};
+      window.filtrarVentas = (f) => {
+        filtroActual = f;
+        ["hoy", "sem", "mes", "all"].forEach((x) => {
+          const el = document.getElementById("f-" + x);
+          if (el) el.classList.remove("btn-primary");
+        });
+        if (f !== "fecha") {
+          document.getElementById("fecha-especifica-wrap").style.display = "none";
+          document.getElementById("f-fecha").classList.remove("btn-primary");
+          const map = { hoy: "f-hoy", semana: "f-sem", mes: "f-mes", todas: "f-all" };
+          if (map[f]) document.getElementById(map[f]).classList.add("btn-primary");
+        }
+        renderVentas(f);
+      };
 
       function renderVentas(filtro) {
-        const el = document.getElementById("lista-ventas"),
-          hoy = fechaHoy();
-        const sem = new Date();
-        sem.setDate(sem.getDate() - 7);
+        const el = document.getElementById("lista-ventas"), hoy = fechaHoy();
+        const sem = new Date(); sem.setDate(sem.getDate() - 7);
         const semStr = sem.toISOString().split("T")[0];
         const mesStr = hoy.slice(0, 7);
-        let lista = Object.entries(ventas).sort(
-          (a, b) =>
-            b[1].fecha.localeCompare(a[1].fecha) ||
-            b[1].hora.localeCompare(a[1].hora),
+        let lista = Object.entries(ventas).sort((a, b) =>
+          b[1].fecha.localeCompare(a[1].fecha) || b[1].hora.localeCompare(a[1].hora)
         );
         if (filtro === "hoy") lista = lista.filter(([, v]) => v.fecha === hoy);
-        if (filtro === "semana")
-          lista = lista.filter(([, v]) => v.fecha >= semStr);
-        if (filtro === "mes")
-          lista = lista.filter(([, v]) => v.fecha.startsWith(mesStr));
-     if (filtro === "fecha") {
-  const fechaSel = document.getElementById("f-fecha-input")?.value;
-  if (fechaSel) lista = lista.filter(([, v]) => (v.fecha || "").slice(0, 10) === fechaSel);
-}
+        if (filtro === "semana") lista = lista.filter(([, v]) => v.fecha >= semStr);
+        if (filtro === "mes") lista = lista.filter(([, v]) => v.fecha.startsWith(mesStr));
+        if (filtro === "fecha") {
+          const fechaSel = document.getElementById("f-fecha-input")?.value;
+          if (fechaSel) lista = lista.filter(([, v]) => (v.fecha || "").slice(0, 10) === fechaSel);
+        }
         if (!lista.length) {
-          el.innerHTML =
-            '<div class="empty"><div class="empty-icon">🛍️</div><div class="empty-text">No hay ventas en este período.</div></div>';
+          el.innerHTML = '<div class="empty"><div class="empty-icon">🛍️</div><div class="empty-text">No hay ventas en este período.</div></div>';
           return;
         }
         const total = lista.reduce((a, [, v]) => a + v.total, 0);
         const gan = lista.reduce((a, [, v]) => a + (v.ganancia || 0), 0);
+
+        // ── Badge de pago con POST incluido ──
         const modBadge = (m) =>
           m === "tienda"
             ? '<span class="venta-badge badge-tienda">🏪 Tienda</span>'
@@ -2446,181 +2436,104 @@
         const pagBadge = (p) =>
           p === "yape"
             ? '<span class="venta-badge badge-yape">💜 Yape</span>'
+            : p === "post"
+            ? '<span class="venta-badge badge-post">🏦 POST</span>'
             : '<span class="venta-badge badge-efectivo">💵 Efectivo</span>';
+
         el.innerHTML =
           `<div class="alert alert-success">✦ Total: <strong>S/ ${total.toFixed(2)}</strong> · Ganancia: <strong>S/ ${gan.toFixed(2)}</strong> · ${lista.length} venta${lista.length !== 1 ? "s" : ""}</div>
-        <div class="card">` +
-          lista
-            .map(
-              ([id, v]) => `<div class="venta-item">
-          <div style="flex:1">
-            <div class="venta-name">${v.productoEmoji} ${v.productoNombre} ×${v.cantidad}</div>
-            <div class="venta-meta">${v.fecha} ${v.hora}</div>
-            <div style="margin-top:3px;">${v.modalidad ? modBadge(v.modalidad) : ""}${v.pago ? pagBadge(v.pago) : ""}</div>
-            ${v.nota ? `<div class="venta-meta" style="margin-top:2px;">📝 ${v.nota}</div>` : ""}
-            <div class="venta-actions">
-              <button class="btn btn-sm btn-outline" onclick="abrirEditarVenta('${id}')" style="padding:4px 9px;font-size:10px;">✏️ Editar</button>
-              <button class="btn btn-sm btn-danger" onclick="eliminarVenta('${id}')" style="padding:4px 9px;font-size:10px;">🗑️ Eliminar</button>
+          <div class="card">` +
+          lista.map(([id, v]) => `<div class="venta-item">
+            <div style="flex:1">
+              <div class="venta-name">${v.productoEmoji} ${v.productoNombre} ×${v.cantidad}</div>
+              <div class="venta-meta">${v.fecha} ${v.hora}</div>
+              <div style="margin-top:3px;">${v.modalidad ? modBadge(v.modalidad) : ""}${v.pago ? pagBadge(v.pago) : ""}</div>
+              ${v.nota ? `<div class="venta-meta" style="margin-top:2px;">📝 ${v.nota}</div>` : ""}
+              <div class="venta-actions">
+                <button class="btn btn-sm btn-outline" onclick="abrirEditarVenta('${id}')" style="padding:4px 9px;font-size:10px;">✏️ Editar</button>
+                <button class="btn btn-sm btn-danger" onclick="eliminarVenta('${id}')" style="padding:4px 9px;font-size:10px;">🗑️ Eliminar</button>
+              </div>
             </div>
-          </div>
-          <div style="text-align:right;flex-shrink:0;padding-left:8px;">
-            <div class="venta-monto">S/ ${v.total.toFixed(2)}</div>
-            ${v.ganancia > 0 ? `<div style="font-size:10px;color:var(--success);">+S/ ${v.ganancia.toFixed(2)}</div>` : ""}
-          </div>
-        </div>`,
-            )
-            .join("") +
-          "</div>";
+            <div style="text-align:right;flex-shrink:0;padding-left:8px;">
+              <div class="venta-monto">S/ ${v.total.toFixed(2)}</div>
+              ${v.pago === "post" && v.cobroPost > 0 ? `<div style="font-size:10px;color:#c0392b;">&#8722;S/ ${v.cobroPost.toFixed(2)} POST</div><div style="font-size:11px;color:#1a6b1a;font-weight:600;">= S/ ${(v.total - v.cobroPost).toFixed(2)} neto</div>` : ""}
+              ${v.ganancia > 0 ? `<div style="font-size:10px;color:var(--success);">gan. S/ ${v.ganancia.toFixed(2)}</div>` : ""}
+            </div>
+          </div>`).join("") + "</div>";
       }
 
       function renderResumen() {
         const hoy = fechaHoy();
-        const sem = new Date();
-        sem.setDate(sem.getDate() - 7);
+        const sem = new Date(); sem.setDate(sem.getDate() - 7);
         const semStr = sem.toISOString().split("T")[0];
         const mesStr = hoy.slice(0, 7);
         const lista = Object.values(ventas);
-        const totalMes = lista
-          .filter((v) => v.fecha && v.fecha.startsWith(mesStr))
-          .reduce((a, v) => a + v.total, 0);
-        document.getElementById("res-hoy").textContent = `S/ ${lista
-          .filter((v) => v.fecha === hoy)
-          .reduce((a, v) => a + v.total, 0)
-          .toFixed(2)}`;
-        document.getElementById("res-sem").textContent = `S/ ${lista
-          .filter((v) => v.fecha >= semStr)
-          .reduce((a, v) => a + v.total, 0)
-          .toFixed(2)}`;
-        document.getElementById("res-total").textContent =
-          `S/ ${lista.reduce((a, v) => a + v.total, 0).toFixed(2)}`;
-        document.getElementById("res-gan").textContent =
-          `S/ ${lista.reduce((a, v) => a + (v.ganancia || 0), 0).toFixed(2)}`;
-        document.getElementById("res-cant").textContent =
-          `${lista.length} ventas registradas`;
+        const totalMes = lista.filter((v) => v.fecha && v.fecha.startsWith(mesStr)).reduce((a, v) => a + v.total, 0);
+        document.getElementById("res-hoy").textContent = `S/ ${lista.filter((v) => v.fecha === hoy).reduce((a, v) => a + v.total, 0).toFixed(2)}`;
+        document.getElementById("res-sem").textContent = `S/ ${lista.filter((v) => v.fecha >= semStr).reduce((a, v) => a + v.total, 0).toFixed(2)}`;
+        document.getElementById("res-total").textContent = `S/ ${lista.reduce((a, v) => a + v.total, 0).toFixed(2)}`;
+        document.getElementById("res-gan").textContent = `S/ ${lista.reduce((a, v) => a + (v.ganancia || 0), 0).toFixed(2)}`;
+        document.getElementById("res-cant").textContent = `${lista.length} ventas registradas`;
         renderMeta(totalMes);
         const conteo = {};
         lista.forEach((v) => {
-          conteo[v.productoNombre] = conteo[v.productoNombre] || {
-            emoji: v.productoEmoji,
-            cantidad: 0,
-            total: 0,
-            ganancia: 0,
-          };
+          conteo[v.productoNombre] = conteo[v.productoNombre] || { emoji: v.productoEmoji, cantidad: 0, total: 0, ganancia: 0 };
           conteo[v.productoNombre].cantidad += v.cantidad;
           conteo[v.productoNombre].total += v.total;
           conteo[v.productoNombre].ganancia += v.ganancia || 0;
         });
-        const top = Object.entries(conteo)
-          .sort((a, b) => b[1].total - a[1].total)
-          .slice(0, 5);
+        const top = Object.entries(conteo).sort((a, b) => b[1].total - a[1].total).slice(0, 5);
         document.getElementById("top-productos").innerHTML = !top.length
           ? '<div style="color:var(--text-light);font-size:13px;text-align:center;padding:10px;">Aún no hay ventas</div>'
-          : top
-              .map(
-                ([n, d], i) => `<div class="venta-item">
+          : top.map(([n, d], i) => `<div class="venta-item">
               <div><div class="venta-name">${d.emoji} ${n}</div><div class="venta-meta">${d.cantidad} unidades</div></div>
               <div style="text-align:right;"><div class="venta-monto">S/ ${d.total.toFixed(2)}</div>${d.ganancia > 0 ? `<div style="font-size:10px;color:var(--success);">+S/ ${d.ganancia.toFixed(2)}</div>` : ""}<div style="font-size:10px;color:var(--text-light);">#${i + 1}</div></div>
-            </div>`,
-              )
-              .join("");
+            </div>`).join("");
       }
 
       // ── EXPORTAR EXCEL ────────────────────────────
       window.exportarExcel = () => {
-        const lista = Object.values(ventas).sort((a, b) =>
-          b.fecha.localeCompare(a.fecha),
-        );
-        if (!lista.length) {
-          toast("⚠️ No hay ventas para exportar");
-          return;
-        }
+        const lista = Object.values(ventas).sort((a, b) => b.fecha.localeCompare(a.fecha));
+        if (!lista.length) { toast("⚠️ No hay ventas para exportar"); return; }
         const enc = (s) => `"${String(s || "").replace(/"/g, '""')}"`;
-        const cabecera = [
-          "Fecha",
-          "Hora",
-          "Producto",
-          "Cantidad",
-          "Precio Unit.",
-          "Total",
-          "Costo Unit.",
-          "Ganancia",
-          "Modalidad",
-          "Pago",
-          "Nota",
-        ];
+        const cabecera = ["Fecha", "Hora", "Producto", "Cantidad", "Precio Unit.", "Total", "Costo Unit.", "Ganancia", "Modalidad", "Pago", "Nota"];
         const filas = lista.map((v) =>
-          [
-            v.fecha,
-            v.hora || "",
-            v.productoNombre,
-            v.cantidad,
-            v.precio.toFixed(2),
-            v.total.toFixed(2),
-            (v.costo || 0).toFixed(2),
-            (v.ganancia || 0).toFixed(2),
+          [v.fecha, v.hora || "", v.productoNombre, v.cantidad,
+            v.precio.toFixed(2), v.total.toFixed(2), (v.costo || 0).toFixed(2), (v.ganancia || 0).toFixed(2),
             v.modalidad === "tienda" ? "Tienda física" : "Otros medios",
-            v.pago === "yape" ? "Yape/Plim" : "Efectivo",
+            v.pago === "yape" ? "Yape/Plim" : v.pago === "post" ? "POST" : "Efectivo",
             v.nota || "",
-          ]
-            .map(enc)
-            .join(","),
+          ].map(enc).join(",")
         );
         const totalVentas = lista.reduce((a, v) => a + v.total, 0);
         const totalGan = lista.reduce((a, v) => a + (v.ganancia || 0), 0);
         filas.push("");
-        filas.push(
-          [
-            enc("TOTAL"),
-            "",
-            "",
-            "",
-            enc(""),
-            enc(totalVentas.toFixed(2)),
-            "",
-            enc(totalGan.toFixed(2)),
-            "",
-            "",
-            "",
-          ].join(","),
-        );
-        const csv =
-          "\uFEFF" + [cabecera.map(enc).join(","), ...filas].join("\n");
+        filas.push([enc("TOTAL"), "", "", "", enc(""), enc(totalVentas.toFixed(2)), "", enc(totalGan.toFixed(2)), "", "", ""].join(","));
+        const csv = "\uFEFF" + [cabecera.map(enc).join(","), ...filas].join("\n");
         const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = url;
-        a.download = `ventas-muff-${fechaHoy()}.csv`;
-        a.click();
+        a.href = url; a.download = `ventas-muff-${fechaHoy()}.csv`; a.click();
         URL.revokeObjectURL(url);
         toast("📊 Excel descargado");
       };
 
       // ── CHARTS ────────────────────────────────────
       function loadChartJs() {
-        if (window.Chart) {
-          drawCharts();
-          return;
-        }
+        if (window.Chart) { drawCharts(); return; }
         const s = document.createElement("script");
-        s.src =
-          "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js";
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js";
         s.onload = () => drawCharts();
         document.head.appendChild(s);
       }
       function drawCharts() {
         if (!window.Chart) return;
         const lv = Object.values(ventas);
-        const dias = [],
-          vData = [],
-          cData = [],
-          gData = [];
+        const dias = [], vData = [], cData = [], gData = [];
         for (let i = 6; i >= 0; i--) {
-          const d = new Date();
-          d.setDate(d.getDate() - i);
+          const d = new Date(); d.setDate(d.getDate() - i);
           const str = d.toISOString().split("T")[0];
-          dias.push(
-            d.toLocaleDateString("es-PE", { weekday: "short", day: "numeric" }),
-          );
+          dias.push(d.toLocaleDateString("es-PE", { weekday: "short", day: "numeric" }));
           const dvs = lv.filter((v) => v.fecha === str);
           vData.push(dvs.reduce((a, v) => a + v.total, 0));
           cData.push(dvs.reduce((a, v) => a + (v.costo || 0) * v.cantidad, 0));
@@ -2633,147 +2546,75 @@
           data: {
             labels: dias,
             datasets: [
-              {
-                label: "Ventas S/",
-                data: vData,
-                backgroundColor: "rgba(201,133,122,0.8)",
-                borderRadius: 5,
-                borderSkipped: false,
-              },
-              {
-                label: "Costo S/",
-                data: cData,
-                backgroundColor: "rgba(196,162,101,0.7)",
-                borderRadius: 5,
-                borderSkipped: false,
-              },
-              {
-                label: "Ganancia S/",
-                data: gData,
-                backgroundColor: "rgba(122,158,126,0.8)",
-                borderRadius: 5,
-                borderSkipped: false,
-              },
+              { label: "Ventas S/", data: vData, backgroundColor: "rgba(201,133,122,0.8)", borderRadius: 5, borderSkipped: false },
+              { label: "Costo S/", data: cData, backgroundColor: "rgba(196,162,101,0.7)", borderRadius: 5, borderSkipped: false },
+              { label: "Ganancia S/", data: gData, backgroundColor: "rgba(122,158,126,0.8)", borderRadius: 5, borderSkipped: false },
             ],
           },
           options: {
             responsive: true,
-            plugins: {
-              legend: { labels: { font: { size: 10 }, color: "#7A6458" } },
-            },
+            plugins: { legend: { labels: { font: { size: 10 }, color: "#7A6458" } } },
             scales: {
-              x: {
-                ticks: { font: { size: 9 }, color: "#7A6458" },
-                grid: { display: false },
-              },
-              y: {
-                ticks: {
-                  font: { size: 9 },
-                  color: "#7A6458",
-                  callback: (v) => "S/" + v,
-                },
-                grid: { color: "rgba(196,162,101,.1)" },
-              },
+              x: { ticks: { font: { size: 9 }, color: "#7A6458" }, grid: { display: false } },
+              y: { ticks: { font: { size: 9 }, color: "#7A6458", callback: (v) => "S/" + v }, grid: { color: "rgba(196,162,101,.1)" } },
             },
           },
         });
         const conteo = {};
         lv.forEach((v) => {
-          conteo[v.productoNombre] = conteo[v.productoNombre] || {
-            cant: 0,
-            total: 0,
-          };
+          conteo[v.productoNombre] = conteo[v.productoNombre] || { cant: 0, total: 0 };
           conteo[v.productoNombre].cant += v.cantidad;
           conteo[v.productoNombre].total += v.total;
         });
-        const top = Object.entries(conteo)
-          .sort((a, b) => b[1].total - a[1].total)
-          .slice(0, 5);
+        const top = Object.entries(conteo).sort((a, b) => b[1].total - a[1].total).slice(0, 5);
         const ctx2 = document.getElementById("chart-prods").getContext("2d");
         if (chartProds) chartProds.destroy();
-        const colors = [
-          "rgba(201,133,122,.85)",
-          "rgba(196,162,101,.85)",
-          "rgba(122,158,126,.85)",
-          "rgba(74,55,40,.7)",
-          "rgba(232,180,173,.85)",
-        ];
+        const colors = ["rgba(201,133,122,.85)", "rgba(196,162,101,.85)", "rgba(122,158,126,.85)", "rgba(74,55,40,.7)", "rgba(232,180,173,.85)"];
         chartProds = new Chart(ctx2, {
           type: "bar",
           data: {
-            labels: top.map(([n]) =>
-              n.length > 14 ? n.slice(0, 14) + "…" : n,
-            ),
-            datasets: [
-              {
-                label: "Total S/",
-                data: top.map(([, d]) => d.total),
-                backgroundColor: colors,
-                borderRadius: 5,
-                borderSkipped: false,
-              },
-            ],
+            labels: top.map(([n]) => n.length > 14 ? n.slice(0, 14) + "…" : n),
+            datasets: [{ label: "Total S/", data: top.map(([, d]) => d.total), backgroundColor: colors, borderRadius: 5, borderSkipped: false }],
           },
           options: {
-            indexAxis: "y",
-            responsive: true,
+            indexAxis: "y", responsive: true,
             plugins: { legend: { display: false } },
             scales: {
-              x: {
-                ticks: {
-                  font: { size: 9 },
-                  color: "#7A6458",
-                  callback: (v) => "S/" + v,
-                },
-                grid: { color: "rgba(196,162,101,.1)" },
-              },
-              y: {
-                ticks: { font: { size: 9 }, color: "#7A6458" },
-                grid: { display: false },
-              },
+              x: { ticks: { font: { size: 9 }, color: "#7A6458", callback: (v) => "S/" + v }, grid: { color: "rgba(196,162,101,.1)" } },
+              y: { ticks: { font: { size: 9 }, color: "#7A6458" }, grid: { display: false } },
             },
           },
         });
+
+        // ── Gráfico pagos con POST ──
         const mesStr = fechaHoy().slice(0, 7);
         const mesList = lv.filter((v) => v.fecha && v.fecha.startsWith(mesStr));
-        const yapeTotal = mesList
-          .filter((v) => v.pago === "yape")
-          .reduce((a, v) => a + v.total, 0);
-        const efectTotal = mesList
-          .filter((v) => v.pago === "efectivo")
-          .reduce((a, v) => a + v.total, 0);
+        const yapeTotal = mesList.filter((v) => v.pago === "yape").reduce((a, v) => a + v.total, 0);
+        const efectTotal = mesList.filter((v) => v.pago === "efectivo").reduce((a, v) => a + v.total, 0);
+        const postTotal = mesList.filter((v) => v.pago === "post").reduce((a, v) => a + v.total, 0);
         const ctx3 = document.getElementById("chart-pagos").getContext("2d");
         if (chartPagos) chartPagos.destroy();
-        if (yapeTotal + efectTotal > 0) {
+        if (yapeTotal + efectTotal + postTotal > 0) {
           chartPagos = new Chart(ctx3, {
             type: "doughnut",
             data: {
-              labels: ["Yape / Plim", "Efectivo"],
-              datasets: [
-                {
-                  data: [yapeTotal, efectTotal],
-                  backgroundColor: [
-                    "rgba(139,63,204,0.75)",
-                    "rgba(122,158,126,0.8)",
-                  ],
-                  borderWidth: 0,
-                },
-              ],
+              labels: ["Yape / Plim", "Efectivo", "POST"],
+              datasets: [{
+                data: [yapeTotal, efectTotal, postTotal],
+                backgroundColor: ["rgba(139,63,204,0.75)", "rgba(122,158,126,0.8)", "rgba(37,99,168,0.75)"],
+                borderWidth: 0,
+              }],
             },
             options: {
-              responsive: true,
-              cutout: "65%",
+              responsive: true, cutout: "65%",
               plugins: {
                 legend: { labels: { font: { size: 10 }, color: "#7A6458" } },
-                tooltip: {
-                  callbacks: { label: (ctx) => `S/ ${ctx.parsed.toFixed(2)}` },
-                },
+                tooltip: { callbacks: { label: (ctx) => `S/ ${ctx.parsed.toFixed(2)}` } },
               },
             },
           });
         } else {
-          ctx3.canvas.parentElement.querySelector(".chart-title").textContent =
-            "💳 Por medio de pago (registra ventas para ver)";
+          ctx3.canvas.parentElement.querySelector(".chart-title").textContent = "💳 Por medio de pago (registra ventas para ver)";
         }
       }
     </script>
